@@ -1,0 +1,66 @@
+/*
+VOICE   cosy farm-game warmth for an 8-year-old: friendly, chunky, never harsh
+IDEA    a handheld game console screen sitting in a dark case
+PICTURE the pixel-art game canvas itself, as big as the screen allows
+COLOUR  deep plum case, cream paper panels, warm wood and gold accents
+TYPE    chunky system monospace for menus (pixel font inside the game)
+*/
+:root { --case: #2a1c30; --paper: #fff8ec; --ink: #3a2a3f; --soft: #5b4660; --gold: #ffd84d; --go: #9be27f; --wood: #c48a52; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; background: var(--case); overflow: hidden; }
+body { font: 700 16px/1.4 ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace; color: var(--ink);
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+#stage { position: fixed; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #3b2943, var(--case) 70%); }
+#game { image-rendering: pixelated; image-rendering: crisp-edges; display: block; touch-action: none;
+  box-shadow: 0 0 0 4px #1e1424, 0 12px 40px rgba(0,0,0,.5); border-radius: 4px; }
+#rotate { display: none; position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; color: #e8dcf0; font-size: 15px; }
+body.portrait #rotate { display: block; }
+
+#overlay { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.sheet-wrap { position: absolute; inset: 0; pointer-events: auto; background: rgba(30,20,36,.6);
+  display: grid; place-items: center; padding: 12px; touch-action: pan-y; }
+.sheet { position: relative; width: min(680px, 100%); max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--paper); border: 4px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 rgba(0,0,0,.35);
+  padding: 16px 18px 12px; touch-action: pan-y; }
+.sheet h2 { margin: 0 0 8px; font-size: 26px; letter-spacing: 1px; color: var(--ink); }
+.sheet h3 { margin: 14px 0 8px; font-size: 16px; color: var(--soft); border-bottom: 2px dashed #e6d3b8; padding-bottom: 4px; }
+.sheet h3 small { font-weight: 400; font-size: 13px; }
+.btn { font: inherit; font-size: 15px; min-height: 44px; padding: 6px 14px; color: var(--ink); background: #f3e6ff;
+  border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; margin: 3px; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn:focus-visible, .swatch:focus-visible, input:focus-visible { outline: 3px solid #4a6fd1; outline-offset: 2px; }
+.btn.sm { min-height: 44px; min-width: 44px; padding: 4px 10px; font-size: 14px; }
+.btn.on { background: var(--gold); }
+.btn.go { background: var(--go); }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn:disabled { opacity: .45; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; }
+.row b { display: inline-block; min-width: 72px; text-align: center; font-size: 18px; }
+.step, .choice { display: inline-flex; align-items: center; flex-wrap: wrap; }
+.person { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: 4px; }
+.person:nth-child(odd) { background: #fbefdc; }
+.person.off { opacity: .55; }
+.pvbox { width: 40px; height: 60px; display: grid; place-items: center; }
+.pv { image-rendering: pixelated; }
+.person .name { flex: 1 1 120px; }
+input.name { font: inherit; font-size: 18px; text-transform: uppercase; padding: 8px 10px; min-height: 44px;
+  border: 3px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); width: 100%; }
+.tog { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; min-height: 44px; }
+.tog input { width: 24px; height: 24px; accent-color: #5fae4a; }
+.foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; position: sticky; bottom: -12px;
+  background: var(--paper); padding: 8px 0; border-top: 2px dashed #e6d3b8; }
+.toast { position: sticky; bottom: 70px; margin: 0 auto; width: fit-content; background: var(--ink); color: #fff;
+  padding: 8px 14px; border-radius: 4px; font-size: 14px; }
+.maker-top { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.maker-top > div { flex: 1 1 200px; }
+canvas.big { image-rendering: pixelated; background: repeating-conic-gradient(#f1e4cc 0 25%, #fbf3e4 0 50%) 0 0/24px 24px;
+  border: 3px solid var(--ink); border-radius: 4px; width: 108px; height: 180px; }
+.lbl { display: block; font-size: 13px; color: var(--soft); margin: 8px 0 4px; }
+.poses { margin-top: 8px; }
+.orow { margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; }
+.swatch { width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 4px; margin: 3px; cursor: pointer; }
+.swatch.on { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+@media (max-width: 600px) { .sheet { padding: 12px; } .sheet h2 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }

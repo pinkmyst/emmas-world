@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>thumb</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="big" width="1200" height="630"></canvas>
+<script type="module">
+import { drawWorld, drawSpotBase } from '../src/art/worlds.js';
+import { drawPerson } from '../src/art/people.js';
+import { drawText } from '../src/art/font.js';
+import { rect, makeCanvas } from '../src/art/px.js';
+import { DEFAULT_FAMILY } from '../src/game/family.js';
+
+// 320x168 has the same shape as 1200x630
+const [c, ctx] = makeCanvas(320, 168);
+drawWorld(ctx, 'park', 30);
+rect(ctx, 0, 0, 320, 168, 'rgba(255,255,255,0.06)');
+drawText(ctx, "EMMA'S", 160, 14, '#ffffff', { align: 'center', scale: 2, outline: '#3a2a3f' });
+drawText(ctx, 'WORLD', 160, 34, '#ffd84d', { align: 'center', scale: 4, outline: '#3a2a3f', shadow: '#c46a1e' });
+const poses = ['happy', 'idle', 'idle', 'happy'];
+DEFAULT_FAMILY.forEach((p, i) => {
+  const x = 85 + i * 50, y = 112 - (i === 0 || i === 3 ? 4 : 0);
+  drawSpotBase(ctx, 'park', x, i === 0 || i === 3 ? 112 : y, i, false);
+  drawPerson(ctx, p, x, y, poses[i], false, !(i === 0 || i === 3));
+});
+// sparkles
+const sp = [[60, 70, '#ffd84d'], [262, 66, '#ffffff'], [70, 100, '#ff7fb0'], [252, 98, '#7fc8ff'], [120, 62, '#fff1a8'], [204, 60, '#ffd84d']];
+for (const [x, y, col] of sp) { rect(ctx, x, y - 1, 1, 3, col); rect(ctx, x - 1, y, 3, 1, col); }
+// name plates row
+const names = DEFAULT_FAMILY.map((p) => p.name);
+drawText(ctx, 'DRAG EVERYONE TO THEIR NAME!', 160, 140, '#ffffff', { align: 'center', outline: '#3a2a3f' });
+drawText(ctx, names.join('  @  '), 160, 153, '#ffe066', { align: 'center', outline: '#3a2a3f' });
+const big = document.getElementById('big').getContext('2d');
+big.imageSmoothingEnabled = false;
+big.drawImage(c, 0, 0, 1200, 630);
+window.done = true;
+</script></body></html>
