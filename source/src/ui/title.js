@@ -7,6 +7,7 @@ import { rect } from '../art/px.js';
 import { drawFx, updateFx, sparkle } from '../art/fx.js';
 import { button, drawButton, buttonsDown, buttonsUp } from './button.js';
 import { loadSettings, playingPeople } from '../store.js';
+import { friendCounts } from '../game/unlocks.js';
 import { sfx } from '../audio/sfx.js';
 import { startMusic, setSong, setTempoForRound } from '../audio/music.js';
 
@@ -44,7 +45,9 @@ export function createTitle(go, actions) {
       });
       btns.forEach((b) => drawButton(ctx, b));
       const st = loadSettings();
-      if (st.best) drawText(ctx, 'BEST ' + st.best, 160, 163, '#ffffff', { align: 'center', outline: '#3a2a3f' });
+      const fc = friendCounts(st.family, st.unlocked || []);
+      const line = (st.best ? 'BEST ' + st.best + '   ' : '') + 'SECRET FRIENDS ' + fc.found + '/' + fc.total;
+      drawText(ctx, line, 160, 163, '#ffffff', { align: 'center', outline: '#3a2a3f' });
       drawText(ctx, 'DRAG EACH PERSON TO THEIR NAME', 160, 172, '#ffffff', { align: 'center', outline: '#3a2a3f' });
       drawFx(ctx);
     },

@@ -2,6 +2,9 @@
 
 import { config } from './config.js';
 import { DEFAULT_FAMILY } from './game/family.js';
+import { isAvailable } from './game/unlocks.js';
+
+const LOOKS = 3;   // bump when built-in characters' looks change; their names and on/off are kept
 
 const KEY = 'emmas-world-v2';   // new key so the real names replace old saved defaults
 let mem = null;
@@ -11,7 +14,7 @@ function defaults() {
     family: JSON.parse(JSON.stringify(DEFAULT_FAMILY)),
     timer: { ...config.rules.timer },
     worlds: config.worldsOrder.slice(),
-    music: true, sfx: true, best: 0, bestRound: 0,
+    music: true, sfx: true, best: 0, bestRound: 0, unlocked: [], looks: LOOKS,
   };
 }
 
@@ -22,7 +25,8 @@ export function loadSettings() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (Array.isArray(s.family) && s.family.length) d.family = s.family;
+      if (Array.isArray(s.unlocked)) d.unlocked = s.unlocked.filter((x) => typeof x === 'string');
+      if (Array.isArray(s.family) && s.family.length) d.family = mergeFamily(s.family, (s.looks || 0) < LOOKS);
       if (s.timer) d.timer = { ...d.timer, ...s.timer };
       if (Array.isArray(s.worlds) && s.worlds.length) d.worlds = s.worlds.filter((w) => config.worldsOrder.includes(w));
       if (!d.worlds.length) d.worlds = config.worldsOrder.slice();
@@ -34,13 +38,30 @@ export function loadSettings() {
   return mem;
 }
 
+// Built-in people always exist (and can't be deleted); saved names and on/off win; custom people are kept.
+function mergeFamily(saved, refreshLooks) {
+  const out = DEFAULT_FAMILY.map((def) => {
+    const old = saved.find((p) => p.id === def.id);
+    if (!old) return JSON.parse(JSON.stringify(def));
+    const base = refreshLooks ? JSON.parse(JSON.stringify(def)) : { ...old };
+    return { ...base, name: old.name || def.name, on: !!old.on, builtIn: true, unlockAt: def.unlockAt };
+  });
+  for (const p of saved) if (!DEFAULT_FAMILY.some((d) => d.id === p.id)) out.push({ ...p, builtIn: false });
+  return out;
+}
+
 export function saveSettings(s) {
   mem = s;
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* kept in memory only */ }
 }
 
-export function resetSettings() { mem = defaults(); saveSettings(mem); return mem; }
+// Reset keeps what was earned: unlocked friends and the best score.
+export function resetSettings() {
+  const old = loadSettings(), d = defaults();
+  d.unlocked = (old.unlocked || []).slice(); d.best = old.best || 0; d.bestRound = old.bestRound || 0;
+  mem = d; saveSettings(mem); return mem;
+}
 
 export function playingPeople(s) {
-  return s.family.filter((p) => p.on).slice(0, config.rules.maxPeople);
+  return s.family.filter((p) => p.on && isAvailable(p, s.unlocked || [])).slice(0, config.rules.maxPeople);
 }

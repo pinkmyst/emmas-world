@@ -1,7 +1,7 @@
 // Drawing for the play scene: world, spots, tray, people, effects, HUD and panels.
 
 import { config } from '../config.js';
-import { rect, ellipse } from '../art/px.js';
+import { rect, ellipse, box } from '../art/px.js';
 import { drawText } from '../art/font.js';
 import { drawWorld, drawSpotBase, drawPlate, worldTitle } from '../art/worlds.js';
 import { drawPerson } from '../art/people.js';
@@ -66,6 +66,7 @@ export function drawPlay(ctx, v, pauseBtn, overBtns, pauseBtns) {
   }
 
   drawFx(ctx);
+  if (v.toastT > 0 && s.phase !== 'over') drawUnlockToast(ctx, v, t);
   drawHud(ctx, s, t);
   if (s.phase !== 'over') drawButton(ctx, pauseBtn);
 
@@ -85,6 +86,14 @@ export function drawPlay(ctx, v, pauseBtn, overBtns, pauseBtns) {
   }
 }
 
+function drawUnlockToast(ctx, v, t) {
+  const p = v.unlockedNow, y = 20 - Math.round(Math.max(0, v.toastT - 3.2) * 80);   // slides down, then stays
+  box(ctx, 70, y, 180, 32, '#fff1a8');
+  drawPerson(ctx, p, 88, y + 29, 'happy', false, false);
+  drawText(ctx, 'SECRET FRIEND UNLOCKED!', 166, y + 7, '#e2455e', { align: 'center' });
+  drawText(ctx, p.name + ' CAN PLAY NOW', 166, y + 18, '#3a2a3f', { align: 'center', wave: t });
+}
+
 function drawOver(ctx, v, btns, t) {
   const s = v.s, st = loadSettings();
   panel(ctx, 60, 28, 200, 118);
@@ -94,6 +103,9 @@ function drawOver(ctx, v, btns, t) {
   if (v.newBest) drawText(ctx, 'NEW BEST!', 160, 84, '#ff5c9a', { align: 'center', wave: t });
   else drawText(ctx, 'BEST ' + st.best, 160, 84, '#5b4660', { align: 'center' });
   drawText(ctx, 'ROUND ' + s.round + '   PLACED ' + s.placedTotal, 160, 98, '#5b4660', { align: 'center' });
-  if (s.fastest !== null && s.fastest >= 0.1) drawText(ctx, 'FASTEST ' + s.fastest.toFixed(1) + ' S', 160, 108, '#5b4660', { align: 'center' });
+  if (v.unlockedNow) {
+    drawText(ctx, 'NEW FRIEND: ' + v.unlockedNow.name + '!', 160, 108, '#ff5c9a', { align: 'center', wave: t });
+    drawPerson(ctx, v.unlockedNow, 240, 112, 'happy', false, false);
+  } else if (s.fastest !== null && s.fastest >= 0.1) drawText(ctx, 'FASTEST ' + s.fastest.toFixed(1) + ' S', 160, 108, '#5b4660', { align: 'center' });
   btns.forEach((b) => drawButton(ctx, b));
 }

@@ -1,11 +1,16 @@
 // Family sprites, drawn pixel by pixel from a few settings (no image files).
-// A person = { id, name, size:'kid'|'adult', build:'slim'|'broad', skin, hair, hairStyle,
+// A person = { id, name, size:'kid'|'bigkid'|'adult'|'tall', build:'slim'|'broad', skin, hair, hairStyle,
 //   top, bottomType:'pants'|'dress'|'shorts', bottom, shoes, extra, accent, pattern }
 // Sprite is 18x30; feet stand on row 28. Poses: idle, held, happy. Blink closes the eyes.
 
 import { shade } from './px.js';
 
 export const SW = 18, SH = 30, FEET = 28;
+// size -> [leg rows, body rows]. Four heights: kid < bigkid < adult < tall.
+export const HEIGHTS = { kid: [3, 6], bigkid: [4, 7], adult: [5, 8], tall: [6, 9] };
+const dims = (p) => HEIGHTS[p.size] || HEIGHTS.kid;
+// rows from the feet line up to the top of the face (used for picking and tests)
+export function faceTopRows(p) { const [l, b] = dims(p); return l + b + 7; }
 const OUT = '#3a2a3f', EYE = '#2a1c30', MOUTH = '#c4485a', BLUSH = '#ff9fa0';
 
 function grid() {
@@ -17,7 +22,13 @@ function grid() {
 
 function backHair(g, p, ft, bt) {
   const h = p.hair;
-  if (p.hairStyle === 'long') { g.rect(3, ft, 12, bt - ft + 4, shade(h, -0.12)); }
+  if (p.hairStyle === 'long' || p.hairStyle === 'bangs') { g.rect(3, ft, 12, bt - ft + 4, shade(h, -0.12)); }
+  if (p.hairStyle === 'wavy') {
+    const d = shade(h, -0.12), end = bt + 5;
+    g.rect(3, ft, 12, end - ft, d);
+    for (let y = ft + 2; y < end; y++) { if ((y - ft) % 3 !== 0) { g.set(2, y, d); g.set(15, y, d); } }
+    g.set(4, end, d); g.set(6, end, d); g.set(11, end, d); g.set(13, end, d);
+  }
   if (p.hairStyle === 'ponytail') { g.rect(14, ft, 2, 6, shade(h, -0.1)); g.set(15, ft + 6, shade(h, -0.1)); }
   if (p.hairStyle === 'pigtails') {
     g.rect(1, ft + 1, 3, 4, h); g.set(2, ft + 5, h); g.rect(14, ft + 1, 3, 4, h); g.set(15, ft + 5, h);
@@ -37,12 +48,16 @@ function frontHair(g, p, ft) {
     return;
   }
   g.rect(6, ft - 3, 6, 1, h); g.rect(5, ft - 2, 8, 1, h); g.rect(4, ft - 1, 10, 1, h); g.rect(4, ft, 10, 1, h);
-  g.rect(4, ft + 1, 3, 1, h); g.rect(10, ft + 1, 4, 1, h);          // fringe with a parting
+  if (st === 'bangs') g.rect(4, ft + 1, 10, 1, h);                  // full straight fringe
+  else if (st === 'wavy') { g.rect(4, ft + 1, 6, 1, h); g.set(4, ft + 2, h); g.set(5, ft + 2, h); }   // side swoop
+  else { g.rect(4, ft + 1, 3, 1, h); g.rect(10, ft + 1, 4, 1, h); }  // fringe with a parting
   g.rect(7, ft - 2, 2, 1, hi); g.set(6, ft - 1, hi);                 // shine
   if (st === 'short') { g.set(4, ft + 2, h); g.set(13, ft + 2, h); }
-  if (st === 'bob' || st === 'long' || st === 'curly') {
+  if (st === 'bob' || st === 'long' || st === 'curly' || st === 'bangs' || st === 'wavy') {
     g.rect(3, ft, 2, 7, h); g.rect(13, ft, 2, 7, h); g.set(3, ft - 1, h); g.set(14, ft - 1, h);
   }
+  if (st === 'wavy') { g.rect(9, ft - 3, 2, 1, hi); g.set(3, ft + 7, h); g.set(14, ft + 7, h); g.set(2, ft + 2, h); g.set(15, ft + 2, h); }
+  if (st === 'bangs') { g.rect(6, ft + 1, 6, 1, shade(h, 0.12)); }
   if (st === 'curly') { g.rect(5, ft - 4, 2, 1, h); g.rect(9, ft - 4, 3, 1, h); g.set(3, ft + 7, h); g.set(14, ft + 7, h); }
   if (st === 'ponytail' || st === 'pigtails') { g.set(4, ft + 2, h); g.set(13, ft + 2, h); }
   if (st === 'pigtails') { g.set(4, ft + 1, p.accent); g.set(13, ft + 1, p.accent); }
@@ -125,8 +140,7 @@ function outline(g) {
 
 export function buildGrid(p, pose = 'idle', blink = false) {
   const g = grid();
-  const kid = p.size === 'kid';
-  const legH = kid ? 3 : 5, bh = kid ? 6 : 8;
+  const [legH, bh] = dims(p);
   const bt = FEET - legH - bh, ft = bt - 7;
   backHair(g, p, ft, bt);
   body(g, p, bt, bh, legH, pose);
@@ -152,7 +166,6 @@ export function sprite(p, pose = 'idle', blink = false) {
   return c;
 }
 
-export function headTop(p) { return p.size === 'kid' ? 10 : 6; }   // rows above the feet line: 28 - top
 
 // Draw a person with feet centred at (x, y).
 export function drawPerson(ctx, p, x, y, pose = 'idle', blink = false, shadow = true) {

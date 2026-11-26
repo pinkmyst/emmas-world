@@ -7,6 +7,7 @@ import { cleanName } from '../art/font.js';
 import { newPerson } from '../game/family.js';
 import { openMaker } from './maker.js';
 import { setMusicOn, setSfxOn } from '../audio/audio.js';
+import { isAvailable } from '../game/unlocks.js';
 
 const R = config.rules;
 const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
@@ -17,6 +18,12 @@ export function previewCanvas(p, scale = 3, pose = 'idle') {
   c.width = 18 * scale; c.height = 30 * scale; c.className = 'pv';
   const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   x.drawImage(sprite(p, pose), 0, 0, c.width, c.height);
+  return c;
+}
+
+function silhouette(p) {
+  const c = previewCanvas(p, 2), x = c.getContext('2d');
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = '#5b4660'; x.fillRect(0, 0, c.width, c.height);
   return c;
 }
 
@@ -39,14 +46,22 @@ export function openSettings(root, onClose) {
 
   function renderFamily() {
     fam.innerHTML = '';
-    const onCount = st.family.filter((p) => p.on).length;
+    const unl = st.unlocked || [];
+    const avail = (q) => isAvailable(q, unl);
     st.family.forEach((p, i) => {
+      if (!avail(p)) {
+        const lock = $(`<div class="person off locked"><span class="pvbox"></span><b class="qq">???</b>
+          <span class="hint">Secret friend! Score ${p.unlockAt} in one game with ${R.unlockMinPlayers}+ people to unlock (one at a time).</span></div>`);
+        lock.querySelector('.pvbox').appendChild(silhouette(p));
+        fam.appendChild(lock);
+        return;
+      }
       const row = $(`<div class="person ${p.on ? '' : 'off'}">
         <span class="pvbox"></span>
         <input class="name" maxlength="${R.nameMax}" value="${esc(p.name)}" aria-label="Name" autocomplete="off">
         <label class="tog"><input type="checkbox" ${p.on ? 'checked' : ''}> PLAYS</label>
         <button class="btn sm edit">EDIT</button>
-        ${st.family.length > R.minPeople ? '<button class="btn sm ghost del" aria-label="Remove">X</button>' : ''}
+        ${p.builtIn ? '' : '<button class="btn sm ghost del" aria-label="Remove">X</button>'}
       </div>`);
       row.querySelector('.pvbox').appendChild(previewCanvas(p, 2));
       const inp = row.querySelector('.name');
@@ -54,7 +69,7 @@ export function openSettings(root, onClose) {
       inp.addEventListener('blur', () => { inp.value = p.name; });
       const cb = row.querySelector('input[type=checkbox]');
       cb.addEventListener('change', () => {
-        const n = st.family.filter((q) => q.on).length;
+        const n = st.family.filter((q) => q.on && avail(q)).length;
         if (cb.checked && n >= R.maxPeople) { cb.checked = false; flash(`Only ${R.maxPeople} can play at once`); return; }
         if (!cb.checked && n <= R.minPeople) { cb.checked = true; flash(`At least ${R.minPeople} need to play`); return; }
         p.on = cb.checked; renderFamily();
@@ -63,18 +78,18 @@ export function openSettings(root, onClose) {
       const del = row.querySelector('.del');
       if (del) del.addEventListener('click', () => {
         st.family.splice(i, 1);
-        if (st.family.filter((q) => q.on).length < R.minPeople) st.family.slice(0, R.minPeople).forEach((q) => { q.on = true; });
+        if (st.family.filter((q) => q.on && avail(q)).length < R.minPeople) st.family.filter(avail).slice(0, R.minPeople).forEach((q) => { q.on = true; });
         renderFamily();
       });
       fam.appendChild(row);
     });
     el.querySelector('.add').disabled = st.family.length >= 12;
-    void onCount;
   }
 
   el.querySelector('.add').addEventListener('click', () => {
     const np = newPerson('p' + Date.now().toString(36));
-    np.on = st.family.filter((p) => p.on).length < R.maxPeople;
+    np.builtIn = false;
+    np.on = st.family.filter((p) => p.on && isAvailable(p, st.unlocked || [])).length < R.maxPeople;
     openMaker(root, np, (made) => { st.family.push(made); renderFamily(); });
   });
 

@@ -1,19 +1,26 @@
-// The starting family (Emma (8), Amelia (9), Rossana (Mom), Javier (Dad). Looks are placeholders until photos arrive).
+// The family and secret friends. Looks are placeholders until photos arrive.
 // Colour swatches and choices used by the character maker.
 
 export const DEFAULT_FAMILY = [
-  { id: 'p1', name: 'EMMA', on: true, size: 'kid', build: 'slim', skin: '#f2c6a0', hair: '#6b3b22',
+  { id: 'p1', name: 'EMMA', on: true, builtIn: true, size: 'kid', build: 'slim', skin: '#f2c6a0', hair: '#6b3b22',
     hairStyle: 'pigtails', top: '#ff7fb0', bottomType: 'dress', bottom: '#ff5c9a', shoes: '#e2455e',
     extra: 'bow', accent: '#ffd84d', pattern: 'badge' },
-  { id: 'p2', name: 'AMELIA', on: true, size: 'kid', build: 'slim', skin: '#e8b48a', hair: '#2f2230',
+  { id: 'p2', name: 'AMELIA', on: true, builtIn: true, size: 'bigkid', build: 'slim', skin: '#e8b48a', hair: '#2f2230',
     hairStyle: 'long', top: '#7fc8ff', bottomType: 'pants', bottom: '#4a5fa8', shoes: '#ffffff',
     extra: 'headband', accent: '#b78cf0', pattern: 'stripes' },
-  { id: 'p3', name: 'ROSSANA', on: true, size: 'adult', build: 'slim', skin: '#f2c6a0', hair: '#a0522d',
-    hairStyle: 'bob', top: '#b78cf0', bottomType: 'dress', bottom: '#8a63d2', shoes: '#6b4ea8',
+  { id: 'p3', name: 'ROSSANA', on: true, builtIn: true, size: 'adult', build: 'slim', skin: '#f2c6a0', hair: '#211a27',
+    hairStyle: 'wavy', top: '#b78cf0', bottomType: 'dress', bottom: '#8a63d2', shoes: '#6b4ea8',
     extra: 'earrings', accent: '#ffd84d', pattern: 'none' },
-  { id: 'p4', name: 'JAVIER', on: true, size: 'adult', build: 'broad', skin: '#e8b48a', hair: '#3b2a20',
+  { id: 'p4', name: 'JAVIER', on: true, builtIn: true, size: 'tall', build: 'broad', skin: '#e8b48a', hair: '#3b2a20',
     hairStyle: 'short', top: '#7cc65a', bottomType: 'pants', bottom: '#5b4a3a', shoes: '#3a3a4a',
     extra: 'glasses', accent: '#ffd84d', pattern: 'none' },
+  // secret friends: hidden until a game with 4+ players reaches unlockAt points
+  { id: 'sarah', name: 'SARAH', on: false, builtIn: true, unlockAt: 5000, size: 'kid', build: 'slim', skin: '#fde0c5',
+    hair: '#a87b54', hairStyle: 'curly', top: '#ffd84d', bottomType: 'shorts', bottom: '#4a6fd1', shoes: '#ff7fb0',
+    extra: 'flower', accent: '#ff7fb0', pattern: 'none' },
+  { id: 'nicole', name: 'NICOLE', on: false, builtIn: true, unlockAt: 5000, size: 'bigkid', build: 'slim', skin: '#e8b48a',
+    hair: '#231d29', hairStyle: 'bangs', top: '#3fae8f', bottomType: 'pants', bottom: '#3a3a4a', shoes: '#ffffff',
+    extra: 'none', accent: '#ffd84d', pattern: 'badge' },
 ];
 
 export const SWATCH = {
@@ -24,9 +31,9 @@ export const SWATCH = {
 };
 
 export const CHOICES = {
-  size: [['kid', 'KID'], ['adult', 'GROWN-UP']],
+  size: [['kid', 'SMALL KID'], ['bigkid', 'BIG KID'], ['adult', 'GROWN-UP'], ['tall', 'TALL GROWN-UP']],
   build: [['slim', 'SLIM'], ['broad', 'BROAD']],
-  hairStyle: [['short', 'SHORT'], ['buzz', 'BUZZ'], ['bob', 'BOB'], ['long', 'LONG'], ['ponytail', 'PONYTAIL'],
+  hairStyle: [['short', 'SHORT'], ['buzz', 'BUZZ'], ['bob', 'BOB'], ['long', 'LONG'], ['bangs', 'LONG + BANGS'], ['wavy', 'LONG WAVY'], ['ponytail', 'PONYTAIL'],
     ['pigtails', 'PIGTAILS'], ['bun', 'BUN'], ['curly', 'CURLY']],
   bottomType: [['pants', 'PANTS'], ['shorts', 'SHORTS'], ['dress', 'DRESS']],
   pattern: [['none', 'PLAIN'], ['stripes', 'STRIPES'], ['badge', 'BADGE'], ['overalls', 'OVERALLS']],

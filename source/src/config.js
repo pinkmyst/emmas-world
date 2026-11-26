@@ -20,6 +20,7 @@ export const config = {
     maxPeople: 6,
     minPeople: 2,
     nameMax: 8,
+    unlockMinPlayers: 4,   // secret friends unlock only in games with at least this many people
   },
 
   play: {

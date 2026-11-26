@@ -10,6 +10,8 @@ import { sfx } from '../audio/sfx.js';
 import { startMusic, setSong, setTempoForRound, setTension } from '../audio/music.js';
 import { button, buttonsDown, buttonsUp } from './button.js';
 import { drawPlay } from './playdraw.js';
+import { faceTopRows } from '../art/people.js';
+import { nextUnlock, isAvailable } from '../game/unlocks.js';
 
 const P = config.play, R = config.rules;
 
@@ -55,7 +57,7 @@ export function createPlay(go) {
       };
       v.rng = makeRng((Date.now() & 0xffffff) + 1);
       v.s = newGame(v.opts, v.rng);
-      v.drag = null; v.paused = false; v.newBest = false;
+      v.drag = null; v.paused = false; v.newBest = false; v.unlockedNow = null; v.toastT = 0;
       clearFx(); newRoundSetup();
       sfx.ready(); startMusic(WORLDS[v.s.worldId].song);
     },
@@ -63,6 +65,7 @@ export function createPlay(go) {
 
     update(dt) {
       v.t += dt;
+      v.toastT = Math.max(0, (v.toastT || 0) - dt);
       updateFx(dt);
       const s = v.s;
       for (const id in v.look) {
@@ -100,7 +103,7 @@ export function createPlay(go) {
       if (s.phase !== 'play' && s.phase !== 'ready') return;
       let best = null, bd = 1e9;
       for (const id of s.tray) {
-        const p = v.pos[id], tall = v.people[id].size === 'kid' ? 20 : 24;
+        const p = v.pos[id], tall = faceTopRows(v.people[id]) + 3;
         const inX = Math.abs(x - p.x) <= 8 + P.pickPad, inY = y >= p.y - tall - P.pickPad && y <= p.y + 3 + P.pickPad;
         const d = Math.abs(x - p.x) + Math.abs(y - (p.y - tall / 2));
         if (inX && inY && d < bd) { best = id; bd = d; }
@@ -138,6 +141,7 @@ export function createPlay(go) {
         sparkle(sp.x, sp.y - 12); puff(sp.x, sp.y);
         floatText(sp.x, sp.y - 34, '+' + res.points);
         sfx.correct(R.maxPeople - s.tray.length);
+        checkUnlock();
         if (res.roundDone) {
           confetti(70); sfx.clear();
           for (const k in v.people) { v.look[k].happy = R.clearTime; v.look[k].hop = 0.4; }
@@ -159,6 +163,20 @@ export function createPlay(go) {
       }
     });
     return best;
+  }
+
+  // Secret friends: one per game, only with 4+ players, at the friend's unlock score.
+  function checkUnlock() {
+    const st = loadSettings();
+    const id = nextUnlock(st.family, st.unlocked || [], v.s.score, v.opts.people.length, R.unlockMinPlayers, !!v.unlockedNow);
+    if (!id) return;
+    st.unlocked = [...(st.unlocked || []), id];
+    const p = st.family.find((q) => q.id === id);
+    const playing = st.family.filter((q) => q.on && isAvailable(q, st.unlocked)).length;
+    if (playing < R.maxPeople) p.on = true;            // joins the next game if there's room
+    saveSettings(st);
+    v.unlockedNow = p; v.toastT = 3.5;
+    setTimeout(() => sfx.best(), 250); confetti(60);
   }
 
   function gameOver() {

@@ -41,6 +41,9 @@ body.portrait #rotate { display: block; }
 .person { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: 4px; }
 .person:nth-child(odd) { background: #fbefdc; }
 .person.off { opacity: .55; }
+.person.locked { opacity: 1; background: #efe3f5; }
+.person .qq { font-size: 20px; letter-spacing: 2px; color: var(--soft); }
+.person .hint { flex: 1 1 200px; font-weight: 400; font-size: 14px; color: var(--soft); }
 .pvbox { width: 40px; height: 60px; display: grid; place-items: center; }
 .pv { image-rendering: pixelated; }
 .person .name { flex: 1 1 120px; }
