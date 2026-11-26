@@ -21,6 +21,12 @@ export const DEFAULT_FAMILY = [
   { id: 'nicole', name: 'NICOLE', on: false, builtIn: true, unlockAt: 5000, size: 'bigkid', build: 'slim', skin: '#e8b48a',
     hair: '#231d29', hairStyle: 'bangs', top: '#3fae8f', bottomType: 'pants', bottom: '#3a3a4a', shoes: '#ffffff',
     extra: 'none', accent: '#ffd84d', pattern: 'badge' },
+  { id: 'juan', name: 'JUAN', on: false, builtIn: true, unlockAt: 5000, size: 'adult', build: 'broad', skin: '#e8b48a',
+    hair: '#2f2230', hairStyle: 'short', top: '#4a6fd1', bottomType: 'pants', bottom: '#3a3a4a', shoes: '#8a5a3b',
+    extra: 'beard', accent: '#ffd84d', pattern: 'none' },
+  { id: 'claudia', name: 'CLAUDIA', on: false, builtIn: true, unlockAt: 5000, size: 'adult', build: 'slim', skin: '#f2c6a0',
+    hair: '#7a4a2a', hairStyle: 'bun', top: '#ff9f43', bottomType: 'dress', bottom: '#e2455e', shoes: '#8a5a3b',
+    extra: 'earrings', accent: '#ffd84d', pattern: 'none' },
 ];
 
 export const SWATCH = {

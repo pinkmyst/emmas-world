@@ -43,7 +43,7 @@ function mergeFamily(saved, refreshLooks) {
   const out = DEFAULT_FAMILY.map((def) => {
     const old = saved.find((p) => p.id === def.id);
     if (!old) return JSON.parse(JSON.stringify(def));
-    const base = refreshLooks ? JSON.parse(JSON.stringify(def)) : { ...old };
+    const base = refreshLooks ? JSON.parse(JSON.stringify(def)) : { ...JSON.parse(JSON.stringify(def)), ...old };   // missing fields fall back to defaults
     return { ...base, name: old.name || def.name, on: !!old.on, builtIn: true, unlockAt: def.unlockAt };
   });
   for (const p of saved) if (!DEFAULT_FAMILY.some((d) => d.id === p.id)) out.push({ ...p, builtIn: false });

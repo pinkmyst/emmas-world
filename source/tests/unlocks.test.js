@@ -9,7 +9,7 @@ const byName = (n) => F.find((p) => p.name === n);
 export const tests = {
   'secret friends start locked'(t) {
     t.eq(isAvailable(byName('SARAH'), []), false); t.eq(isAvailable(byName('EMMA'), []), true);
-    t.eq(friendCounts(F, []).total, 2);
+    t.eq(friendCounts(F, []).total, 4);
   },
   'no unlock below 5000'(t) { t.eq(nextUnlock(F, [], 4999, 4, MIN, false), null); },
   'Sarah unlocks first at 5000 with 4 players'(t) { t.eq(nextUnlock(F, [], 5000, 4, MIN, false), 'sarah'); },
@@ -19,7 +19,11 @@ export const tests = {
   },
   'Nicole unlocks in a later game'(t) { t.eq(nextUnlock(F, ['sarah'], 5000, 4, MIN, false), 'nicole'); },
   'nothing unlocks with fewer than 4 players'(t) { t.eq(nextUnlock(F, [], 9000, 3, MIN, false), null); },
-  'nothing left after both'(t) { t.eq(nextUnlock(F, ['sarah', 'nicole'], 9000, 6, MIN, false), null); },
+  'then Juan, then Claudia'(t) {
+    t.eq(nextUnlock(F, ['sarah', 'nicole'], 5000, 4, MIN, false), 'juan');
+    t.eq(nextUnlock(F, ['sarah', 'nicole', 'juan'], 5000, 4, MIN, false), 'claudia');
+  },
+  'nothing left after all four'(t) { t.eq(nextUnlock(F, ['sarah', 'nicole', 'juan', 'claudia'], 9000, 6, MIN, false), null); },
   'heights: Javier > Rossana > Nicole = Amelia > Sarah = Emma'(t) {
     const h = (n) => faceTopRows(byName(n));
     t.ok(h('JAVIER') > h('ROSSANA'), 'dad taller than mom');
