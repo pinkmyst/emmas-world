@@ -38,13 +38,17 @@ export function loadSettings() {
   return mem;
 }
 
+// Misspelled default names we shipped once: a save still holding one gets the corrected name.
+const OLD_NAMES = { luifern: ['LUIFERN'] };
+
 // Built-in people always exist (and can't be deleted); saved names and on/off win; custom people are kept.
 function mergeFamily(saved, refreshLooks) {
   const out = DEFAULT_FAMILY.map((def) => {
     const old = saved.find((p) => p.id === def.id);
     if (!old) return JSON.parse(JSON.stringify(def));
     const base = refreshLooks ? JSON.parse(JSON.stringify(def)) : { ...JSON.parse(JSON.stringify(def)), ...old };   // missing fields fall back to defaults
-    return { ...base, name: old.name || def.name, on: !!old.on, builtIn: true, unlockAt: def.unlockAt };
+    const name = !old.name || (OLD_NAMES[def.id] || []).includes(old.name) ? def.name : old.name;
+    return { ...base, name, on: !!old.on, builtIn: true, unlockAt: def.unlockAt };
   });
   for (const p of saved) if (!DEFAULT_FAMILY.some((d) => d.id === p.id)) out.push({ ...p, builtIn: false });
   return out;
