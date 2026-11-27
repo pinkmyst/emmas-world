@@ -51,7 +51,7 @@ export function openSettings(root, onClose) {
     st.family.forEach((p, i) => {
       if (!avail(p)) {
         const lock = $(`<div class="person off locked"><span class="pvbox"></span><b class="qq">???</b>
-          <span class="hint">Secret friend! Score ${p.unlockAt} in one game with ${R.unlockMinPlayers}+ people to unlock (one at a time).</span></div>`);
+          <span class="hint">Secret friend! Score ${p.unlockAt} in one game with ${R.unlockMinPlayers}+ people to unlock. One per game, in a surprise order.</span></div>`);
         lock.querySelector('.pvbox').appendChild(silhouette(p));
         fam.appendChild(lock);
         return;
@@ -60,7 +60,7 @@ export function openSettings(root, onClose) {
         <span class="pvbox"></span>
         <input class="name" maxlength="${R.nameMax}" value="${esc(p.name)}" aria-label="Name" autocomplete="off">
         <label class="tog"><input type="checkbox" ${p.on ? 'checked' : ''}> PLAYS</label>
-        <button class="btn sm edit">EDIT</button>
+        ${p.kind === 'dog' ? '' : '<button class="btn sm edit">EDIT</button>'}
         ${p.builtIn ? '' : '<button class="btn sm ghost del" aria-label="Remove">X</button>'}
       </div>`);
       row.querySelector('.pvbox').appendChild(previewCanvas(p, 2));
@@ -74,7 +74,7 @@ export function openSettings(root, onClose) {
         if (!cb.checked && n <= R.minPeople) { cb.checked = true; flash(`At least ${R.minPeople} need to play`); return; }
         p.on = cb.checked; renderFamily();
       });
-      row.querySelector('.edit').addEventListener('click', () => openMaker(root, p, (np) => { st.family[i] = np; renderFamily(); }));
+      if (row.querySelector('.edit')) row.querySelector('.edit').addEventListener('click', () => openMaker(root, p, (np) => { st.family[i] = np; renderFamily(); }));
       const del = row.querySelector('.del');
       if (del) del.addEventListener('click', () => {
         st.family.splice(i, 1);

@@ -19,7 +19,7 @@ export const config = {
     hintAfterWrong: 2,     // wrong drops of one person before their spot glows
     maxPeople: 6,
     minPeople: 2,
-    nameMax: 8,
+    nameMax: 10,   // signs stay inside the screen and don't touch at 10 letters
     unlockMinPlayers: 4,   // secret friends unlock only in games with at least this many people
   },
 

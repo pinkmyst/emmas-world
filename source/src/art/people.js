@@ -4,13 +4,14 @@
 // Sprite is 18x30; feet stand on row 28. Poses: idle, held, happy. Blink closes the eyes.
 
 import { shade } from './px.js';
+import { drawDog, DOG_FACE_ROWS } from './dog.js';
 
 export const SW = 18, SH = 30, FEET = 28;
 // size -> [leg rows, body rows]. Four heights: kid < bigkid < adult < tall.
 export const HEIGHTS = { kid: [3, 6], bigkid: [4, 7], adult: [5, 8], tall: [6, 9] };
 const dims = (p) => HEIGHTS[p.size] || HEIGHTS.kid;
 // rows from the feet line up to the top of the face (used for picking and tests)
-export function faceTopRows(p) { const [l, b] = dims(p); return l + b + 7; }
+export function faceTopRows(p) { if (p.kind === 'dog') return DOG_FACE_ROWS; const [l, b] = dims(p); return l + b + 7; }
 const OUT = '#3a2a3f', EYE = '#2a1c30', MOUTH = '#c4485a', BLUSH = '#ff9fa0';
 
 function grid() {
@@ -140,6 +141,7 @@ function outline(g) {
 
 export function buildGrid(p, pose = 'idle', blink = false) {
   const g = grid();
+  if (p.kind === 'dog') { drawDog(g, p, pose, blink); outline(g); return g.a; }
   const [legH, bh] = dims(p);
   const bt = FEET - legH - bh, ft = bt - 7;
   backHair(g, p, ft, bt);
@@ -153,7 +155,7 @@ export function buildGrid(p, pose = 'idle', blink = false) {
 
 const cache = new Map();
 export function sprite(p, pose = 'idle', blink = false) {
-  const key = JSON.stringify([p.size, p.build, p.skin, p.hair, p.hairStyle, p.top, p.bottomType, p.bottom,
+  const key = JSON.stringify([p.kind, p.fur, p.ears, p.size, p.build, p.skin, p.hair, p.hairStyle, p.top, p.bottomType, p.bottom,
     p.shoes, p.extra, p.accent, p.pattern, pose, blink]);
   let c = cache.get(key);
   if (!c) {

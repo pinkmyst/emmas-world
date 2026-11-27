@@ -27,6 +27,14 @@ export const DEFAULT_FAMILY = [
   { id: 'claudia', name: 'CLAUDIA', on: false, builtIn: true, unlockAt: 5000, size: 'adult', build: 'slim', skin: '#f2c6a0',
     hair: '#7a4a2a', hairStyle: 'bun', top: '#ff9f43', bottomType: 'dress', bottom: '#e2455e', shoes: '#8a5a3b',
     extra: 'earrings', accent: '#ffd84d', pattern: 'none' },
+  { id: 'luifern', name: 'LUIFERN', on: false, builtIn: true, unlockAt: 5000, size: 'adult', build: 'broad', skin: '#e8b48a',
+    hair: '#4a3328', hairStyle: 'short', top: '#ffffff', bottomType: 'pants', bottom: '#4a5fa8', shoes: '#3a3a4a',
+    extra: 'cap', accent: '#e2455e', pattern: 'stripes' },
+  { id: 'estefania', name: 'ESTEFI', on: false, builtIn: true, unlockAt: 5000, size: 'adult', build: 'slim', skin: '#f2c6a0',
+    hair: '#c97b3a', hairStyle: 'ponytail', top: '#ffffff', bottomType: 'dress', bottom: '#4a6fd1', shoes: '#e2455e',
+    extra: 'none', accent: '#ff7fb0', pattern: 'badge' },
+  { id: 'oliver', name: 'OLIVER', on: false, builtIn: true, unlockAt: 5000, kind: 'dog', fur: '#ffffff', ears: '#ece2d4',
+    accent: '#e2455e' },
 ];
 
 export const SWATCH = {

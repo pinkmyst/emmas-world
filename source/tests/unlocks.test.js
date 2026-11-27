@@ -1,4 +1,5 @@
 import { nextUnlock, isAvailable, friendCounts } from '../src/game/unlocks.js';
+import { makeRng } from '../src/game/rng.js';
 import { DEFAULT_FAMILY } from '../src/game/family.js';
 import { faceTopRows } from '../src/art/people.js';
 import { config } from '../src/config.js';
@@ -9,21 +10,30 @@ const byName = (n) => F.find((p) => p.name === n);
 export const tests = {
   'secret friends start locked'(t) {
     t.eq(isAvailable(byName('SARAH'), []), false); t.eq(isAvailable(byName('EMMA'), []), true);
-    t.eq(friendCounts(F, []).total, 4);
+    t.eq(friendCounts(F, []).total, 7);
   },
   'no unlock below 5000'(t) { t.eq(nextUnlock(F, [], 4999, 4, MIN, false), null); },
-  'Sarah unlocks first at 5000 with 4 players'(t) { t.eq(nextUnlock(F, [], 5000, 4, MIN, false), 'sarah'); },
-  'only one friend per game'(t) {
-    t.eq(nextUnlock(F, [], 99999, 6, MIN, false), 'sarah');
-    t.eq(nextUnlock(F, ['sarah'], 99999, 6, MIN, true), null);
+  'an unlock at 5000 with 4 players picks one hidden friend'(t) {
+    const id = nextUnlock(F, [], 5000, 4, MIN, false, makeRng(1));
+    t.ok(F.some((p) => p.id === id && p.unlockAt), 'got ' + id);
   },
-  'Nicole unlocks in a later game'(t) { t.eq(nextUnlock(F, ['sarah'], 5000, 4, MIN, false), 'nicole'); },
+  'only one friend per game'(t) { t.eq(nextUnlock(F, [], 99999, 6, MIN, true, makeRng(1)), null); },
   'nothing unlocks with fewer than 4 players'(t) { t.eq(nextUnlock(F, [], 9000, 3, MIN, false), null); },
-  'then Juan, then Claudia'(t) {
-    t.eq(nextUnlock(F, ['sarah', 'nicole'], 5000, 4, MIN, false), 'juan');
-    t.eq(nextUnlock(F, ['sarah', 'nicole', 'juan'], 5000, 4, MIN, false), 'claudia');
+  'order is shuffled, never repeats, and finds all seven'(t) {
+    const orders = new Set();
+    for (let seed = 1; seed <= 20; seed++) {
+      const rng = makeRng(seed), got = [];
+      for (let game = 0; game < 10; game++) { const id = nextUnlock(F, got, 5000, 4, MIN, false, rng); if (id) got.push(id); }
+      t.eq(got.length, 7, 'seed ' + seed); t.eq(new Set(got).size, 7, 'no repeats');
+      orders.add(got.join());
+    }
+    t.ok(orders.size > 10, 'orders differ between runs (' + orders.size + ' of 20)');
   },
-  'nothing left after all four'(t) { t.eq(nextUnlock(F, ['sarah', 'nicole', 'juan', 'claudia'], 9000, 6, MIN, false), null); },
+  'nothing left after all seven'(t) {
+    t.eq(nextUnlock(F, F.filter((p) => p.unlockAt).map((p) => p.id), 9000, 6, MIN, false), null);
+  },
+  'every built-in name fits a sign'(t) { for (const p of F) t.ok(p.name.length <= config.rules.nameMax, p.name); },
+  'Oliver is a small dog'(t) { t.eq(byName('OLIVER').kind, 'dog'); t.ok(faceTopRows(byName('OLIVER')) < faceTopRows(byName('EMMA')), 'shorter than Emma'); },
   'heights: Javier > Rossana > Nicole = Amelia > Sarah = Emma'(t) {
     const h = (n) => faceTopRows(byName(n));
     t.ok(h('JAVIER') > h('ROSSANA'), 'dad taller than mom');
