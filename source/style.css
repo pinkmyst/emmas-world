@@ -59,6 +59,7 @@ input.name { font: inherit; font-size: 18px; text-transform: uppercase; padding:
 .maker-top > div { flex: 1 1 200px; }
 canvas.big { image-rendering: pixelated; background: repeating-conic-gradient(#f1e4cc 0 25%, #fbf3e4 0 50%) 0 0/24px 24px;
   border: 3px solid var(--ink); border-radius: 4px; width: 108px; height: 180px; }
+.note { font-weight: 400; font-size: 14px; color: var(--soft); margin: 6px 3px 0; }
 .lbl { display: block; font-size: 13px; color: var(--soft); margin: 8px 0 4px; }
 .poses { margin-top: 8px; }
 .orow { margin-top: 4px; }

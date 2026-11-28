@@ -8,6 +8,7 @@ import { newPerson } from '../game/family.js';
 import { openMaker } from './maker.js';
 import { setMusicOn, setSfxOn } from '../audio/audio.js';
 import { isAvailable } from '../game/unlocks.js';
+import { WORLDS, ALL_WORLDS, BASE_WORLDS } from '../game/worlds-data.js';
 
 const R = config.rules;
 const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
@@ -37,7 +38,7 @@ export function openSettings(root, onClose) {
       <div class="row"><span>Start time</span><span class="step" data-k="start"></span></div>
       <div class="row"><span>Faster each round by</span><span class="choice" data-k="step"></span></div>
       <div class="row"><span>Fastest it gets</span><span class="step" data-k="min"></span></div></section>
-    <section><h3>WORLDS</h3><div class="worlds"></div></section>
+    <section><h3>WORLDS</h3><div class="worlds"></div><p class="note">Buy more places in the Diamond Store.</p></section>
     <section><h3>SOUND</h3><div class="sound"></div></section>
     <div class="foot"><button class="btn ghost reset">RESET ALL</button><button class="btn go done">DONE</button></div>
   </div></div>`);
@@ -124,12 +125,13 @@ export function openSettings(root, onClose) {
   const wd = el.querySelector('.worlds');
   const drawWorlds = () => {
     wd.innerHTML = '';
-    for (const w of config.worldsOrder) {
+    const mine = ALL_WORLDS.filter((w) => BASE_WORLDS.includes(w) || (st.owned || []).includes(w));
+    for (const w of mine) {
       const on = st.worlds.includes(w);
-      const b = $(`<button class="btn ${on ? 'on' : ''}">${w.toUpperCase()}</button>`);
+      const b = $(`<button class="btn ${on ? 'on' : ''}">${esc(WORLDS[w].title)}</button>`);
       b.addEventListener('click', () => {
         if (on && st.worlds.length === 1) return flash('Keep at least one world');
-        st.worlds = on ? st.worlds.filter((x) => x !== w) : config.worldsOrder.filter((x) => x === w || st.worlds.includes(x));
+        st.worlds = on ? st.worlds.filter((x) => x !== w) : mine.filter((x) => x === w || st.worlds.includes(x));
         drawWorlds();
       });
       wd.appendChild(b);

@@ -3,6 +3,7 @@
 import { config } from './config.js';
 import { createTitle } from './ui/title.js';
 import { createPlay } from './ui/play.js';
+import { createStore } from './ui/store.js';
 import { openSettings } from './ui/settings.js';
 import { loadSettings } from './store.js';
 import { unlockAudio, setMusicOn, setSfxOn } from './audio/audio.js';
@@ -48,6 +49,7 @@ const actions = {
 };
 scenes.title = createTitle(go, actions);
 scenes.play = createPlay(go);
+scenes.store = createStore(go);
 go('title');
 
 // input: one finger at a time

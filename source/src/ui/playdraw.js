@@ -6,6 +6,7 @@ import { drawText } from '../art/font.js';
 import { drawWorld, drawSpotBase, drawPlate, worldTitle } from '../art/worlds.js';
 import { drawPerson } from '../art/people.js';
 import { drawFx } from '../art/fx.js';
+import { drawDiamond } from '../art/diamond.js';
 import { drawHud, banner, panel } from './hud.js';
 import { drawButton } from './button.js';
 import { loadSettings } from '../store.js';
@@ -66,9 +67,10 @@ export function drawPlay(ctx, v, pauseBtn, overBtns, pauseBtns) {
   }
 
   drawFx(ctx);
-  if (v.toastT > 0 && s.phase !== 'over') drawUnlockToast(ctx, v, t);
+  if (v.toastT > 0 && s.phase !== 'over' && !(v.present && v.present.active)) drawUnlockToast(ctx, v, t);
   drawHud(ctx, s, t);
   if (s.phase !== 'over') drawButton(ctx, pauseBtn);
+  if (v.present && v.present.active) { v.present.draw(ctx, t); drawFx(ctx); return; }
 
   if (s.phase === 'ready') {
     const lines = ['ROUND ' + s.round, worldTitle(s.worldId)];
@@ -107,5 +109,6 @@ function drawOver(ctx, v, btns, t) {
     drawText(ctx, 'NEW FRIEND: ' + v.unlockedNow.name + '!', 160, 108, '#ff5c9a', { align: 'center', wave: t });
     drawPerson(ctx, v.unlockedNow, 240, 112, 'happy', false, false);
   } else if (s.fastest !== null && s.fastest >= 0.1) drawText(ctx, 'FASTEST ' + s.fastest.toFixed(1) + ' S', 160, 108, '#5b4660', { align: 'center' });
+  if (v.diamondsWon > 0) { drawDiamond(ctx, 216, 58, 1); drawText(ctx, '+' + v.diamondsWon, 228, 58, '#2a7fe0'); }
   btns.forEach((b) => drawButton(ctx, b));
 }

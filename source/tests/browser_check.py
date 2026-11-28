@@ -22,7 +22,7 @@ try:
         L, T, S = box
         def at(x, y): return (L + x * S, T + y * S)
         # open settings
-        pg.mouse.click(*at(160, 147)); pg.wait_for_timeout(300)
+        pg.mouse.click(*at(117, 147)); pg.wait_for_timeout(300)
         pg.screenshot(path=f'{OUT}/2-settings.png')
         pg.click('.person .edit'); pg.wait_for_timeout(300)
         pg.screenshot(path=f'{OUT}/3-maker.png')

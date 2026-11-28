@@ -12,6 +12,8 @@ import { button, buttonsDown, buttonsUp } from './button.js';
 import { drawPlay } from './playdraw.js';
 import { faceTopRows } from '../art/people.js';
 import { nextUnlock, isAvailable } from '../game/unlocks.js';
+import { presentsBetween } from '../game/diamonds.js';
+import { createPresent } from './present.js';
 
 const P = config.play, R = config.rules;
 
@@ -58,6 +60,7 @@ export function createPlay(go) {
       v.rng = makeRng((Date.now() & 0xffffff) + 1);
       v.s = newGame(v.opts, v.rng);
       v.drag = null; v.paused = false; v.newBest = false; v.unlockedNow = null; v.toastT = 0;
+      v.present = createPresent(); v.diamondsWon = 0;
       clearFx(); newRoundSetup();
       sfx.ready(); startMusic(WORLDS[v.s.worldId].song);
     },
@@ -80,6 +83,11 @@ export function createPlay(go) {
         const p = v.pos[id], tx = trayX(id), k = Math.min(1, dt * 12);
         p.x += (tx - p.x) * k; p.y += (P.trayFeet - p.y) * k;
       }
+      if (v.present && v.present.active) {             // the game waits while the present is open
+        if (v.present.update(dt) === 'done') { s.timeLeft = s.limit; v.lastQ = 99; }
+        setTension(false);
+        return;
+      }
       if (v.paused) return;
       const ev = tick(s, dt, v.opts, v.rng);
       if (ev.includes('go')) sfx.go();
@@ -98,6 +106,7 @@ export function createPlay(go) {
     down(x, y) {
       const s = v.s;
       if (s.phase === 'over') return buttonsDown(overBtns, x, y);
+      if (v.present.active) { v.diamondsWon += v.present.tap(x, y); return; }
       if (v.paused) return buttonsDown(pauseBtns, x, y);
       if (buttonsDown([pauseBtn], x, y)) return;
       if (s.phase !== 'play' && s.phase !== 'ready') return;
@@ -126,6 +135,7 @@ export function createPlay(go) {
     up(x, y) {
       const s = v.s;
       if (s.phase === 'over') return buttonsUp(overBtns, x, y);
+      if (v.present.active) return;
       if (v.paused) return buttonsUp(pauseBtns, x, y);
       if (buttonsUp([pauseBtn], x, y)) return;
       if (!v.drag) return;
@@ -142,6 +152,7 @@ export function createPlay(go) {
         floatText(sp.x, sp.y - 34, '+' + res.points);
         sfx.correct(R.maxPeople - s.tray.length);
         checkUnlock();
+        if (presentsBetween(s.score - res.points, s.score, R.presentEvery) > 0) { v.drag = null; v.present.start(); }
         if (res.roundDone) {
           confetti(70); sfx.clear();
           for (const k in v.people) { v.look[k].happy = R.clearTime; v.look[k].hop = 0.4; }

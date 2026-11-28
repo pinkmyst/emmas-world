@@ -8,6 +8,7 @@ import { drawFx, updateFx, sparkle } from '../art/fx.js';
 import { button, drawButton, buttonsDown, buttonsUp } from './button.js';
 import { loadSettings, playingPeople } from '../store.js';
 import { friendCounts } from '../game/unlocks.js';
+import { drawDiamondCount } from '../art/diamond.js';
 import { sfx } from '../audio/sfx.js';
 import { startMusic, setSong, setTempoForRound } from '../audio/music.js';
 
@@ -15,7 +16,8 @@ export function createTitle(go, actions) {
   let t = 0, people = [], blinks = {};
   const btns = [
     button('PLAY', 112, 112, 96, 22, '#9be27f', () => { sfx.click(); go('play'); }, { scale: 2 }),
-    button('SETTINGS', 120, 140, 80, 15, '#ffd98a', () => { sfx.click(); actions.openSettings(); }),
+    button('SETTINGS', 78, 140, 78, 15, '#ffd98a', () => { sfx.click(); actions.openSettings(); }),
+    button('STORE', 164, 140, 78, 15, '#9fd8ff', () => { sfx.click(); go('store'); }),
     button('', 300, 4, 16, 14, '#e8dcf0', () => { actions.fullscreen(); }, { icon: 'full' }),
   ];
 
@@ -49,6 +51,7 @@ export function createTitle(go, actions) {
       const line = (st.best ? 'BEST ' + st.best + '   ' : '') + 'SECRET FRIENDS ' + fc.found + '/' + fc.total;
       drawText(ctx, line, 160, 163, '#ffffff', { align: 'center', outline: '#3a2a3f' });
       drawText(ctx, 'DRAG EACH PERSON TO THEIR NAME', 160, 172, '#ffffff', { align: 'center', outline: '#3a2a3f' });
+      drawDiamondCount(ctx, 6, 6, st.diamonds || 0);
       drawFx(ctx);
     },
     down(x, y) { if (!buttonsDown(btns, x, y)) { sparkle(x, y, 8); sfx.pick(); } },

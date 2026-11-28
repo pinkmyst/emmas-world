@@ -20,7 +20,8 @@ export const config = {
     maxPeople: 6,
     minPeople: 2,
     nameMax: 10,   // signs stay inside the screen and don't touch at 10 letters
-    unlockMinPlayers: 4,   // secret friends unlock only in games with at least this many people
+    unlockMinPlayers: 4,
+    presentEvery: 7000,    // a present with 1-20 diamonds each time a game passes another 7000 points   // secret friends unlock only in games with at least this many people
   },
 
   play: {

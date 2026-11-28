@@ -3,6 +3,7 @@
 import { config } from './config.js';
 import { DEFAULT_FAMILY } from './game/family.js';
 import { isAvailable } from './game/unlocks.js';
+import { BASE_WORLDS, SHOP_WORLDS } from './game/worlds-data.js';
 
 const LOOKS = 3;   // bump when built-in characters' looks change; their names and on/off are kept
 
@@ -15,6 +16,7 @@ function defaults() {
     timer: { ...config.rules.timer },
     worlds: config.worldsOrder.slice(),
     music: true, sfx: true, best: 0, bestRound: 0, unlocked: [], looks: LOOKS,
+    diamonds: 0, owned: [],   // Diamond Store: diamonds saved, famous places bought
   };
 }
 
@@ -28,7 +30,10 @@ export function loadSettings() {
       if (Array.isArray(s.unlocked)) d.unlocked = s.unlocked.filter((x) => typeof x === 'string');
       if (Array.isArray(s.family) && s.family.length) d.family = mergeFamily(s.family, (s.looks || 0) < LOOKS);
       if (s.timer) d.timer = { ...d.timer, ...s.timer };
-      if (Array.isArray(s.worlds) && s.worlds.length) d.worlds = s.worlds.filter((w) => config.worldsOrder.includes(w));
+      d.diamonds = Math.max(0, Math.floor(Number(s.diamonds) || 0));
+      if (Array.isArray(s.owned)) d.owned = s.owned.filter((w) => SHOP_WORLDS.includes(w));
+      const valid = (w) => BASE_WORLDS.includes(w) || d.owned.includes(w);
+      if (Array.isArray(s.worlds) && s.worlds.length) d.worlds = s.worlds.filter(valid);
       if (!d.worlds.length) d.worlds = config.worldsOrder.slice();
       for (const k of ['music', 'sfx']) if (typeof s[k] === 'boolean') d[k] = s[k];
       d.best = Number(s.best) || 0; d.bestRound = Number(s.bestRound) || 0;
@@ -59,10 +64,11 @@ export function saveSettings(s) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* kept in memory only */ }
 }
 
-// Reset keeps what was earned: unlocked friends and the best score.
+// Reset keeps what was earned: unlocked friends, best score, diamonds and bought places.
 export function resetSettings() {
   const old = loadSettings(), d = defaults();
   d.unlocked = (old.unlocked || []).slice(); d.best = old.best || 0; d.bestRound = old.bestRound || 0;
+  d.diamonds = old.diamonds || 0; d.owned = (old.owned || []).slice(); d.worlds = [...d.worlds, ...d.owned];
   mem = d; saveSettings(mem); return mem;
 }
 

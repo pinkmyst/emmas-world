@@ -2,6 +2,7 @@
 
 import { rect, px } from './px.js';
 import { drawText } from './font.js';
+import { drawDiamond } from './diamond.js';
 
 const parts = [];
 const floats = [];
@@ -27,6 +28,14 @@ export function puff(x, y) {
     g: 0, life: 0.4, t: 0, c: 'rgba(255,255,255,0.8)', kind: 'dot' });
 }
 
+// Diamonds bursting out of the present and raining down.
+export function gemBurst(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 70 + Math.random() * 60;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 120, life: 1.6 + Math.random() * 0.5, t: 0, kind: 'gem' });
+  }
+}
+
 export function floatText(x, y, text, color = '#ffd84d') { floats.push({ x, y, text, color, t: 0 }); }
 
 export function clearFx() { parts.length = 0; floats.length = 0; }
@@ -48,6 +57,8 @@ export function drawFx(ctx) {
     } else if (p.kind === 'conf') {
       const flip = Math.sin(p.t * 8 + p.spin) > 0;
       rect(ctx, x, y, flip ? 2 : 1, flip ? 1 : 2, p.c);
+    } else if (p.kind === 'gem') {
+      drawDiamond(ctx, x - 4, y - 3, 1);
     } else rect(ctx, x, y, 2, 2, p.c);
   }
   for (const f of floats) {
