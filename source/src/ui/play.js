@@ -56,11 +56,12 @@ export function createPlay(go) {
         people: list.map((p) => p.id), worlds: st.worlds, spotsFor: (w) => WORLDS[w].spots,
         timer: st.timer, firstReady: R.firstReady, readyTime: R.readyTime, clearTime: R.clearTime,
         pointsPerPlace: R.pointsPerPlace, bonusPerSecond: R.bonusPerSecond, hintAfterWrong: R.hintAfterWrong,
+        slowAfter: R.slowAfter, slowBonus: R.slowBonus, slowStepFactor: R.slowStepFactor,
       };
       v.rng = makeRng((Date.now() & 0xffffff) + 1);
       v.s = newGame(v.opts, v.rng);
       v.drag = null; v.paused = false; v.newBest = false; v.unlockedNow = null; v.toastT = 0;
-      v.present = createPresent(); v.diamondsWon = 0;
+      v.present = createPresent(); v.diamondsWon = 0; v.slowT = 0;
       clearFx(); newRoundSetup();
       sfx.ready(); startMusic(WORLDS[v.s.worldId].song);
     },
@@ -69,6 +70,7 @@ export function createPlay(go) {
     update(dt) {
       v.t += dt;
       v.toastT = Math.max(0, (v.toastT || 0) - dt);
+      v.slowT = Math.max(0, (v.slowT || 0) - dt);
       updateFx(dt);
       const s = v.s;
       for (const id in v.look) {
@@ -152,6 +154,7 @@ export function createPlay(go) {
         floatText(sp.x, sp.y - 34, '+' + res.points);
         sfx.correct(R.maxPeople - s.tray.length);
         checkUnlock();
+        if (res.slowedNow) { v.slowT = 2.5; sfx.go(); sparkle(160, 24, 14, ['#7fd4ff', '#ffffff', '#cfe6ff']); }
         if (presentsBetween(s.score - res.points, s.score, R.presentEvery) > 0) { v.drag = null; v.present.start(); }
         if (res.roundDone) {
           confetti(70); sfx.clear();

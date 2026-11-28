@@ -8,6 +8,7 @@ const opts = (people = ['a', 'b', 'c', 'd']) => ({
   people, worlds: config.worldsOrder, spotsFor: (w) => WORLDS[w].spots,
   timer: R.timer, firstReady: R.firstReady, readyTime: R.readyTime, clearTime: R.clearTime,
   pointsPerPlace: R.pointsPerPlace, bonusPerSecond: R.bonusPerSecond, hintAfterWrong: R.hintAfterWrong,
+  slowAfter: R.slowAfter, slowBonus: R.slowBonus, slowStepFactor: R.slowStepFactor,
 });
 const go = (s, o, rng) => { while (s.phase === 'ready') tick(s, 0.1, o, rng); };
 
@@ -62,6 +63,23 @@ export const tests = {
     const o = opts(['a', 'b']), rng = makeRng(6), s = newGame(o, rng); go(s, o, rng);
     const p1 = tryPlace(s, s.tray[0], spotOf(s, s.tray[0]), o).points;
     t.eq(p1, R.pointsPerPlace * 1 + 5 * R.bonusPerSecond);
+  },
+  'passing 5000 points adds half a second once'(t) {
+    const o = opts(), rng = makeRng(8), s = newGame(o, rng); go(s, o, rng);
+    s.score = 4990; s.limit = 1.75; s.timeLeft = 1;
+    const r = tryPlace(s, s.tray[0], spotOf(s, s.tray[0]), o);
+    t.eq(r.slowedNow, true); t.eq(s.limit, 2.25); t.eq(s.timeLeft, 2.25);
+    const r2 = tryPlace(s, s.tray[0], spotOf(s, s.tray[0]), o);
+    t.eq(r2.slowedNow, false); t.eq(s.limit, 2.25, 'only once');
+  },
+  'after 5000 each round speeds up by half as much'(t) {
+    t.eq(nextLimit(2.25, R.timer, false, 0.5), 2);
+    t.eq(nextLimit(2.25, R.timer, true, 0.5), 2.13);
+    t.eq(nextLimit(1.55, R.timer, true, 0.5), 1.5, 'never below the minimum');
+  },
+  'below 5000 nothing changes'(t) {
+    const o = opts(), rng = makeRng(8), s = newGame(o, rng); go(s, o, rng);
+    t.eq(tryPlace(s, s.tray[0], spotOf(s, s.tray[0]), o).slowedNow, false); t.eq(s.slowed, false);
   },
   'every world has six spots inside the play area'(t) {
     for (const w of config.worldsOrder) {

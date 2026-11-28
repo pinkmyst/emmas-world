@@ -12,15 +12,17 @@ import { shuffle } from './rng.js';
 
 export const round2 = (n) => Math.round(n * 100) / 100;
 
-export function nextLimit(limit, timer) {
-  return Math.max(timer.min, round2(limit - timer.step));
+// slowed: after `slowAfter` points each round speeds up by only `factor` of the usual step.
+export function nextLimit(limit, timer, slowed = false, factor = 1) {
+  const step = slowed ? timer.step * factor : timer.step;
+  return Math.max(timer.min, round2(limit - step));
 }
 
 export function newGame(opts, rng) {
   const s = {
     phase: 'ready', round: 0, limit: opts.timer.start, timeLeft: opts.timer.start,
     phaseTime: 0, score: 0, placedTotal: 0, worldIdx: -1, worldId: null,
-    spots: [], tray: [], wrong: {}, fastest: null,
+    spots: [], tray: [], wrong: {}, fastest: null, slowed: false,
   };
   startRound(s, opts, rng);
   return s;
@@ -28,7 +30,7 @@ export function newGame(opts, rng) {
 
 export function startRound(s, opts, rng) {
   s.round += 1;
-  if (s.round > 1) s.limit = nextLimit(s.limit, opts.timer);
+  if (s.round > 1) s.limit = nextLimit(s.limit, opts.timer, s.slowed, opts.slowStepFactor ?? 1);
   s.worldIdx = (s.worldIdx + 1) % opts.worlds.length;
   s.worldId = opts.worlds[s.worldIdx];
   const spots = opts.spotsFor(s.worldId);
@@ -59,10 +61,16 @@ export function tryPlace(s, id, i, opts) {
   spot.filled = true;
   s.tray = s.tray.filter((p) => p !== id);
   s.score += points;
+  // past `slowAfter` points (once per game): a little more time, and slower speed-ups from now on
+  let slowedNow = false;
+  if (!s.slowed && opts.slowAfter && s.score >= opts.slowAfter) {
+    s.slowed = true; slowedNow = true;
+    s.limit = round2(s.limit + (opts.slowBonus || 0));
+  }
   s.placedTotal += 1;
   s.timeLeft = s.limit;                 // the clock resets on every correct placement
   if (s.tray.length === 0) { s.phase = 'clear'; s.phaseTime = opts.clearTime; }
-  return { result: 'correct', points, roundDone: s.phase === 'clear' };
+  return { result: 'correct', points, roundDone: s.phase === 'clear', slowedNow };
 }
 
 export function spotOf(s, id) {

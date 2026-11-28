@@ -67,6 +67,12 @@ export function drawPlay(ctx, v, pauseBtn, overBtns, pauseBtns) {
   }
 
   drawFx(ctx);
+  if (v.slowT > 0 && s.phase !== 'over' && !(v.present && v.present.active)) {
+    const y = 18 + (v.toastT > 0 ? 34 : 0);
+    box(ctx, 84, y, 152, 22, '#cfeeff');
+    drawText(ctx, 'TIMER SLOWED DOWN!', 160, y + 4, '#2a7fe0', { align: 'center', wave: t });
+    drawText(ctx, '+' + config.rules.slowBonus + ' SECONDS', 160, y + 13, '#3a2a3f', { align: 'center' });
+  }
   if (v.toastT > 0 && s.phase !== 'over' && !(v.present && v.present.active)) drawUnlockToast(ctx, v, t);
   drawHud(ctx, s, t);
   if (s.phase !== 'over') drawButton(ctx, pauseBtn);
