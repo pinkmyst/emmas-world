@@ -61,7 +61,7 @@ export function openSettings(root, onClose) {
         <span class="pvbox"></span>
         <input class="name" maxlength="${R.nameMax}" value="${esc(p.name)}" aria-label="Name" autocomplete="off">
         <label class="tog"><input type="checkbox" ${p.on ? 'checked' : ''}> PLAYS</label>
-        ${p.kind === 'dog' ? '' : '<button class="btn sm edit">EDIT</button>'}
+        ${p.kind === 'dog' || p.kind === 'elf' ? '' : '<button class="btn sm edit">EDIT</button>'}
         ${p.builtIn ? '' : '<button class="btn sm ghost del" aria-label="Remove">X</button>'}
       </div>`);
       row.querySelector('.pvbox').appendChild(previewCanvas(p, 2));

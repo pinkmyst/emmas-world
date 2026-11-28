@@ -33,6 +33,9 @@ export const DEFAULT_FAMILY = [
   { id: 'estefania', name: 'ESTEFI', on: false, builtIn: true, unlockAt: 5000, size: 'adult', build: 'slim', skin: '#f2c6a0',
     hair: '#c97b3a', hairStyle: 'ponytail', top: '#ffffff', bottomType: 'dress', bottom: '#4a6fd1', shoes: '#e2455e',
     extra: 'none', accent: '#ff7fb0', pattern: 'badge' },
+  { id: 'chippy', name: 'CHIPPY', on: false, builtIn: true, unlockAt: 5000, kind: 'elf', size: 'tiny', build: 'slim',
+    skin: '#fde0c5', hair: '#c97b3a', hairStyle: 'short', top: '#2f9e58', bottomType: 'shorts', bottom: '#2f9e58',
+    shoes: '#2f9e58', extra: 'none', accent: '#ffd84d', pattern: 'none' },
   { id: 'oliver', name: 'OLIVER', on: false, builtIn: true, unlockAt: 5000, kind: 'dog', fur: '#ffffff', ears: '#ece2d4',
     accent: '#e2455e' },
 ];

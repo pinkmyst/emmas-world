@@ -8,7 +8,7 @@ import { drawDog, DOG_FACE_ROWS } from './dog.js';
 
 export const SW = 18, SH = 30, FEET = 28;
 // size -> [leg rows, body rows]. Four heights: kid < bigkid < adult < tall.
-export const HEIGHTS = { kid: [3, 6], bigkid: [4, 7], adult: [5, 8], tall: [6, 9] };
+export const HEIGHTS = { tiny: [2, 5], kid: [3, 6], bigkid: [4, 7], adult: [5, 8], tall: [6, 9] };
 const dims = (p) => HEIGHTS[p.size] || HEIGHTS.kid;
 // rows from the feet line up to the top of the face (used for picking and tests)
 export function faceTopRows(p) { if (p.kind === 'dog') return DOG_FACE_ROWS; const [l, b] = dims(p); return l + b + 7; }
@@ -139,6 +139,25 @@ function outline(g) {
   for (const [x, y] of add) g.set(x, y, OUT);
 }
 
+// Chippy, Emma's own Christmas elf (an original design): floppy green hat with a bell, pointy ears,
+// zig-zag tunic hem, gold-buckle belt, red-and-white striped stockings, curly-toe shoes.
+function elfBits(g, p, ft, bt, bh, legH, pose) {
+  const hat = '#2f9e58', trim = '#e2455e', bell = '#ffd84d';
+  const s = pose === 'held' ? 1 : 0;
+  for (let y = bt + bh; y < FEET; y++) {
+    const c = (y - bt - bh) % 2 ? '#ffffff' : trim;
+    g.rect(6 - s, y, 2, 1, c); g.rect(10 + s, y, 2, 1, c);
+  }
+  g.set(4 - s, FEET - 1, p.shoes); g.set(13 + s, FEET - 1, p.shoes);
+  for (let x = 5; x <= 12; x += 2) g.set(x, bt + bh, p.top);
+  g.rect(5, bt + bh - 2, 8, 1, '#5e3a22'); g.rect(8, bt + bh - 2, 2, 1, bell);
+  g.set(3, ft + 2, p.skin); g.set(3, ft + 3, p.skin); g.set(14, ft + 2, p.skin); g.set(14, ft + 3, p.skin); g.set(2, ft + 1, p.skin); g.set(15, ft + 1, p.skin);
+  g.rect(4, ft - 1, 10, 1, trim);
+  g.rect(5, ft - 2, 8, 1, hat); g.rect(6, ft - 3, 6, 1, hat); g.rect(7, ft - 4, 5, 1, hat); g.rect(8, ft - 5, 4, 1, hat);
+  g.rect(10, ft - 6, 3, 1, hat); g.rect(12, ft - 7, 2, 1, hat); g.set(14, ft - 7, bell); g.set(14, ft - 6, bell);
+  g.set(7, ft - 3, shade(hat, 0.3)); g.set(8, ft - 4, shade(hat, 0.3));
+}
+
 export function buildGrid(p, pose = 'idle', blink = false) {
   const g = grid();
   if (p.kind === 'dog') { drawDog(g, p, pose, blink); outline(g); return g.a; }
@@ -149,6 +168,7 @@ export function buildGrid(p, pose = 'idle', blink = false) {
   face(g, p, ft, pose, blink);
   frontHair(g, p, ft);
   extras(g, p, ft);
+  if (p.kind === 'elf') elfBits(g, p, ft, bt, bh, legH, pose);
   outline(g);
   return g.a;
 }
